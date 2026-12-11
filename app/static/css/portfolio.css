@@ -92,7 +92,8 @@ code { font-size: .9em; background: var(--accent-soft); padding: .1em .35em; bor
 .hero { display: flex; align-items: center; gap: 48px; padding-top: 88px; padding-bottom: 40px; }
 .hero-text { flex: 1; }
 .eyebrow { color: var(--accent); font-size: 14px; margin: 0 0 12px; }
-.hero h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 700; letter-spacing: -.02em; }
+.hero h1 { font-size: clamp(24px, 3vw, 30px); font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+.hero h1 .hi { display: block; }
 .lead { color: var(--muted); font-size: 18px; max-width: 640px; }
 .avatar {
    width: 200px; height: 200px; border-radius: 50%; object-fit: cover;
@@ -160,6 +161,8 @@ code { font-size: .9em; background: var(--accent-soft); padding: .1em .35em; bor
    background: var(--bg); border: 1px dashed var(--border);
 }
 .arch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.arch-label { font-family: var(--mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-top: 4px; }
+.arch-label:first-child { margin-top: 0; }
 .node {
    font-family: var(--mono); font-size: 13px; padding: 6px 10px;
    border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
