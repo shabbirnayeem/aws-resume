@@ -39,12 +39,13 @@
       ================================================== -->
       <section class="hero container">
          <div class="hero-text">
-            <p class="eyebrow mono">DevOps Engineer &rarr; Platform / SRE</p>
-            <h1>Hi, I'm Shabbir. I build reliable cloud platforms.</h1>
+            <p class="eyebrow mono">DevOps &rarr; Platform &rarr; Agentic Platform Engineering</p>
+            <h1><span class="hi">Hi, I'm Shabbir.</span> I build reliable infrastructure platforms and governed AI automation.</h1>
             <p class="lead">
-               DevOps Engineer II at <a href="https://mediaradar.com/">MediaRadar</a>, where I run a multi-cloud Kubernetes
-               platform on AKS and EKS and use Terraform and ArgoCD to give teams self-service ways to deploy their apps.
-               Growing into SRE and platform engineering.
+               DevOps Engineer II at <a href="https://mediaradar.com/">MediaRadar</a>. I run a multi-cloud Kubernetes
+               platform on AKS and EKS and manage servers across AWS, Azure and on-prem. Now I'm leading our move into
+               agentic platform engineering, with AI agents that change infrastructure through the same reviews, policies
+               and audit trail as people.
             </p>
             <div class="cta">
                <a class="btn btn-primary" href="#projects">View projects</a>
@@ -75,6 +76,57 @@
          <h2 class="section-title"><span class="mono">~/</span>projects</h2>
 
          <h3 class="subsection-title mono">// at work</h3>
+         <article id="project-agentic-infra" class="card project featured">
+            <div class="project-head">
+               <h3>Agentic Infrastructure Requests: Skills, MCP and Agents</h3>
+               <span class="mono date">In development</span>
+            </div>
+            <p>
+               An agentic workflow that turns an infrastructure request into a reviewed pull request. It has three layers.
+               Claude skills hold the procedure, an MCP server connects Claude to Atlantis, and agents will use both to do
+               the work. Someone asks for what they need in plain language, for example "a place to deploy payments-api on
+               dev AKS". Claude asks at most a few questions, writes the Terraform from our existing modules, checks it
+               against policy and opens the pull request. A person still approves every change. The first skill onboards
+               apps onto AKS, and a few developers are testing it.
+            </p>
+
+            <div class="arch" aria-label="Infrastructure request flow and roadmap">
+               <div class="arch-label">Request flow</div>
+               <div class="arch-row">
+                  <span class="node">Request <small>plain language</small></span><span class="edge">&rarr;</span>
+                  <span class="node">Skill <small>picks module · asks &le; 3 questions</small></span><span class="edge">&rarr;</span>
+                  <span class="node">Name checks <small>repo · open requests · Azure</small></span><span class="edge">&rarr;</span>
+                  <span class="node">Policy gate <small>OPA / conftest</small></span><span class="edge">&rarr;</span>
+                  <span class="node">Pull request</span><span class="edge">&rarr;</span>
+                  <span class="node">Atlantis plan <small>via MCP server</small></span><span class="edge">&rarr;</span>
+                  <span class="node accent">Human approval</span><span class="edge">&rarr;</span>
+                  <span class="node">Apply</span>
+               </div>
+               <div class="arch-label">Roadmap</div>
+               <div class="arch-row">
+                  <span class="node accent">Skills <small>now</small></span><span class="edge">&rarr;</span>
+                  <span class="node">MCP server <small>skill steps as tools</small></span><span class="edge">&rarr;</span>
+                  <span class="node">Agent service on AKS <small>Claude Agent SDK</small></span><span class="edge">&rarr;</span>
+                  <span class="node">Slack / Teams <small>front door</small></span>
+               </div>
+            </div>
+
+            <details class="card-more">
+               <summary class="read-more-toggle"><i class="fas fa-chevron-right chevron"></i><span class="label-more">Read more</span><span class="label-less">Show less</span></summary>
+               <ul class="decisions">
+                  <li><b>Modules, not raw resources:</b> Claude writes only calls to our existing Terraform modules. Each module has a spec listing what to ask, the naming rules and a worked example to copy. Adding a module means adding a spec, a policy and tests, and the skill itself doesn't change.</li>
+                  <li><b>The spec as code:</b> each spec is also an Open Policy Agent (Rego) policy. Before a pull request opens, a gate runs it with conftest alongside the repository's own policies and <code>terraform validate</code>. A test suite feeds the gate 32 deliberate mistakes, such as raw resources, a production cluster or a wrong name, and every one must be blocked.</li>
+                  <li><b>Fail before writing anything:</b> the skill checks that every name is free in the repository, in open requests and in Azure (registry and Key Vault names, soft-deleted vaults, Entra groups) before it shows a plan.</li>
+                  <li><b>Least privilege for the AI:</b> the skill has no rights to change Azure and can only open a pull request. Its commands are pre-approved one exact command shape at a time, and it works in a separate Git worktree. Answers to its questions are treated as data, so instructions hidden in a request are ignored.</li>
+                  <li><b>Human in the loop:</b> Atlantis won't apply without an approved pull request, and branch policy stops requesters approving their own. The Atlantis MCP server sends plans, comments and approval requests through Atlantis's own checks, including a limit on plan retries, rather than calling the clouds directly.</li>
+                  <li><b>Docs that stay current:</b> each module's reference section is generated from its variables and outputs, and CI checks it is up to date. A second skill writes runbooks, how-tos, ADRs, architecture docs and postmortems in the team's standard structure.</li>
+               </ul>
+            </details>
+            <ul class="tags">
+               <li>Claude Code skills</li><li>MCP</li><li>AI agents</li><li>Atlantis</li><li>Terraform modules</li><li>Open Policy Agent</li><li>conftest</li><li>Azure</li>
+            </ul>
+         </article>
+
          <article id="project-aks-platform" class="card project featured">
             <div class="project-head">
                <h3>Multi-Cloud GitOps Kubernetes Platform on AKS &amp; EKS</h3>
@@ -220,39 +272,51 @@
             </ul>
          </article>
 
-         <article id="project-atlantis-mcp" class="card project featured">
+         <article id="project-docs-mcp" class="card project featured">
             <div class="project-head">
-               <h3>Atlantis MCP Server: AI-Assisted Terraform with Guardrails</h3>
-               <span class="mono date">In development</span>
+               <h3>Docs MCP Server: Answers from Internal Documentation</h3>
+               <span class="mono date">MVP · AKS</span>
             </div>
             <p>
-               An MCP server that lets Claude work through our Terraform workflow. A developer describes the infrastructure
-               they need, and Claude writes the Terraform for Azure or AWS, opens a pull request and runs an Atlantis plan.
-               Open Policy Agent policies enforce our standards, and nothing is applied without human approval. It's in
-               development, with a few developers testing it.
+               An MCP server that lets Claude answer "how, where and why" questions from our internal documentation. It
+               searches Confluence, Google Drive and a curated Markdown knowledge base at the same time. Answers are short and
+               cite their sources with last-updated dates. It runs on AKS as an MVP and ships through the same
+               preview-environment and release pipeline as our other internal apps.
             </p>
 
-            <div class="arch" aria-label="AI-assisted Terraform flow">
+            <div class="arch" aria-label="Docs MCP question and correction flows">
+               <div class="arch-label">Answering a question</div>
                <div class="arch-row">
-                  <span class="node">Developer request</span><span class="edge">&rarr;</span>
-                  <span class="node">Claude <small>via MCP server</small></span><span class="edge">&rarr;</span>
-                  <span class="node">Terraform PR <small>Azure or AWS</small></span><span class="edge">&rarr;</span>
-                  <span class="node">Atlantis plan <small>+ OPA standards</small></span><span class="edge">&rarr;</span>
-                  <span class="node accent">Human approval</span><span class="edge">&rarr;</span>
-                  <span class="node">Apply</span>
+                  <span class="node">Question</span><span class="edge">&rarr;</span>
+                  <span class="node">Claude</span><span class="edge">&rarr;</span>
+                  <span class="node">search_docs <small>2&ndash;8 queries in parallel</small></span><span class="edge">&rarr;</span>
+                  <span class="node">Confluence · Google Drive · knowledge base</span><span class="edge">&rarr;</span>
+                  <span class="node">read_doc <small>best 2&ndash;4 pages</small></span><span class="edge">&rarr;</span>
+                  <span class="node accent">Answer + sources</span>
+               </div>
+               <div class="arch-label">Fixing a wrong answer</div>
+               <div class="arch-row">
+                  <span class="node">Wrong answer</span><span class="edge">&rarr;</span>
+                  <span class="node">record_correction <small>drafts the fix</small></span><span class="edge">&rarr;</span>
+                  <span class="node">PR to knowledge base</span><span class="edge">&rarr;</span>
+                  <span class="node accent">DevOps review</span><span class="edge">&rarr;</span>
+                  <span class="node">Live in ~2 min <small>git-sync, no rebuild</small></span>
                </div>
             </div>
 
             <details class="card-more">
                <summary class="read-more-toggle"><i class="fas fa-chevron-right chevron"></i><span class="label-more">Read more</span><span class="label-less">Show less</span></summary>
                <ul class="decisions">
-                  <li><b>Human in the loop:</b> Claude can write code, open pull requests and run plans, but it can't apply. Every apply needs a person's approval, the same as any other infrastructure change.</li>
-                  <li><b>Policy as code:</b> Open Policy Agent policies encode our standards, so Terraform written by Claude is checked against the same rules as Terraform written by people.</li>
-                  <li><b>No side door:</b> the MCP server works through the existing pull-request and Atlantis workflow rather than calling the clouds directly, so every AI-made change is reviewed, planned and recorded in Git.</li>
+                  <li><b>The server fetches, the model thinks:</b> there are only two tools. The server searches and returns pages, and Claude judges what's relevant and writes the answer. The server's instructions include a tech glossary, so a question about a "scheduled job" also searches for CronJobs, Airflow and Jenkins.</li>
+                  <li><b>Reviewed corrections:</b> when an answer is wrong, a prompt drafts a correction and opens a pull request to the knowledge base. DevOps approves it, and once merged it outranks other docs. The server itself never writes. A git-sync sidecar makes a merged change live in about two minutes without a rebuild.</li>
+                  <li><b>Question the premise:</b> architecture principles are part of the server's instructions. If a question assumes a pattern we don't use, Claude explains our pattern and asks what's actually needed instead of giving how-to steps.</li>
+                  <li><b>Freshness is visible:</b> results show when each page was last updated and flag pages that may be outdated. Knowledge-base files past their review date are marked as overdue.</li>
+                  <li><b>Least privilege:</b> service accounts can only read what they've been granted, which is selected Confluence spaces and shared Drive folders. For the MVP a bearer token protects the endpoint, and per-user Entra ID sign-in is the plan for production.</li>
+                  <li><b>Stateless and resilient:</b> no session is kept per client, so any replica can answer any request and pods can restart without breaking clients. If one source fails, the others still return results along with a warning.</li>
                </ul>
             </details>
             <ul class="tags">
-               <li>MCP</li><li>Claude</li><li>Atlantis</li><li>Terraform</li><li>Open Policy Agent</li><li>Azure</li><li>AWS</li>
+               <li>MCP</li><li>Python</li><li>Claude</li><li>Confluence API</li><li>Google Drive API</li><li>AKS</li><li>ArgoCD</li><li>git-sync</li>
             </ul>
          </article>
 
@@ -462,8 +526,8 @@
                <ul class="tags"><li>Datadog</li><li>Prometheus</li><li>Grafana</li><li>CloudWatch</li><li>PagerDuty</li></ul>
             </div>
             <div class="card skill-group">
-               <h3><i class="fas fa-terminal"></i> Scripting &amp; Systems</h3>
-               <ul class="tags"><li>Python</li><li>Bash</li><li>PowerShell</li><li>Linux</li><li>LVM &amp; storage</li><li>PostgreSQL</li></ul>
+               <h3><i class="fas fa-terminal"></i> Scripting, Systems &amp; AI</h3>
+               <ul class="tags"><li>Python</li><li>Bash</li><li>PowerShell</li><li>Linux</li><li>LVM &amp; storage</li><li>PostgreSQL</li><li>MCP servers</li><li>Claude Code skills</li></ul>
             </div>
          </div>
       </section>
@@ -496,7 +560,7 @@
                      <li>Supported the database team with PostgreSQL storage: added and resized Azure disks using Linux tools, migrated data between disks, and rebuilt a single-disk setup as a three-disk LVM volume to improve performance.</li>
                      <li>Administered servers across AWS, Azure and on-prem, troubleshot networking issues between AWS and Azure and between applications and on-prem databases, and supported the Okta deployment.</li>
                      <li>Owned 24/7 on-call support and authored runbooks, improving incident response and cross-team coordination.</li>
-                     <li>Currently rolling out progressive delivery with Argo Rollouts and developing an MCP server for Atlantis with Open Policy Agent policy enforcement.</li>
+                     <li>Currently rolling out progressive delivery with Argo Rollouts and building agentic DevOps tooling: Claude skills and an Atlantis MCP server that turn infrastructure requests into policy-checked pull requests, and a docs MCP server (MVP on AKS) that answers questions from internal documentation.</li>
                   </ul>
                </details>
             </li>
